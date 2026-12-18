@@ -669,7 +669,7 @@ export default function LandingPage() {
               <p className="text-xs font-medium tracking-[0.14em] text-muted-foreground uppercase">Documentation</p>
               <ul className="mt-3 space-y-2 text-sm">
                 <li><Link href="/docs" className="text-muted-foreground hover:text-foreground">Docs hub</Link></li>
-                <li><a href={`${siteConfig.links.github}#readme`} target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-foreground">README</a></li>
+                <li><a href={`${siteConfig.links.github}/blob/main/README.md`} target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-foreground">README</a></li>
                 <li><a href={`${siteConfig.links.github}/blob/main/docs/ARCHITECTURE.md`} target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-foreground">Architecture</a></li>
                 <li><a href={`${siteConfig.links.github}/blob/main/docs/FINANCIAL_CALCULATIONS.md`} target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-foreground">Financial calculations</a></li>
                 <li><a href={`${siteConfig.links.github}/blob/main/docs/TESTING.md`} target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-foreground">Testing</a></li>

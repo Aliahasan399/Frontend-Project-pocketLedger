@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 const DOCS = [
-  { file: "README.md", href: `${siteConfig.links.github}#readme`, title: "README", icon: BookOpen, description: "Project overview, features, screenshots, stack, installation, scripts, design decisions, known limitations, and future improvements." },
+  { file: "README.md", href: `${siteConfig.links.github}/blob/main/README.md`, title: "README", icon: BookOpen, description: "Project overview, features, screenshots, stack, installation, scripts, design decisions, known limitations, and future improvements." },
   { file: "ARCHITECTURE.md", href: `${siteConfig.links.github}/blob/main/docs/ARCHITECTURE.md`, title: "Architecture", icon: Code2, description: "Route structure, the client shell, feature-oriented folders, the pure calculation engine, repository layer, state management, and rendering strategy." },
   { file: "DATA_MODEL.md", href: `${siteConfig.links.github}/blob/main/docs/DATA_MODEL.md`, title: "Data model", icon: Database, description: "Twelve IndexedDB tables, relationships, monetary representation in integer minor units, integrity rules, and how to add a schema version safely." },
   { file: "FINANCIAL_CALCULATIONS.md", href: `${siteConfig.links.github}/blob/main/docs/FINANCIAL_CALCULATIONS.md`, title: "Financial calculations", icon: Sigma, description: "Exact definitions for account balances, cash flow, savings rate, budget usage, refunds, transfers, recurring equivalents, goal projections, and rounding." },

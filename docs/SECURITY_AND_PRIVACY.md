@@ -1,12 +1,12 @@
 # Security and privacy
 
-PocketLedger is a **local-first** application: there is no PocketLedger server, no account system, and no outbound data flow. This document describes exactly where data lives, what the real limits are, what is simulated, and what a secure real-bank integration would require.
+PocketLedger is a **local-first** application: there is no PocketLedger application server, no account system, and no outbound data flow from the app. The public demo is served as a static site from GitHub Pages. This document describes exactly where data lives, what the real limits are, what is simulated, and what a secure real-bank integration would require.
 
 ## 1. Local-first architecture
 
 - All financial records are stored in the browser's **IndexedDB** database `pocketledger` through Dexie. Interface preferences (theme, reduced motion, sidebar/period state) are stored in **localStorage**.
 - There is **no backend** in this repository: no API routes, no database server, no authentication service, no analytics SDK, no error-reporting SDK, and no server-side secrets.
-- At runtime the app does not fetch financial data, exchange rates, fonts, or user data from any remote service. Fonts are bundled at build time by `next/font`; charts, icons, and styles ship with the application.
+- At runtime the app does not fetch financial data, exchange rates, fonts, or user data from any remote service. Fonts are bundled at build time by `next/font` and served from the same static origin as the rest of the site; charts, icons, and styles ship with the application. The only network requests are for the static site files themselves.
 - CSV files are read and parsed entirely in the browser (`FileReader` + PapaParse). Exports and JSON backups are created in memory as Blobs and downloaded locally. Nothing is uploaded.
 
 ### What “local-first” does and does not mean
@@ -26,7 +26,7 @@ PocketLedger is a **local-first** application: there is no PocketLedger server, 
 | localStorage | `pocketledger:reduced-motion` | `system` or `reduce` for first paint |
 | localStorage | `pocketledger:ui` | Persisted Zustand UI state: sidebar collapsed, shared reporting period, custom range |
 
-- IndexedDB and localStorage are **origin-scoped**: `http://localhost:3000`, `http://127.0.0.1:3100`, and any deployed domain each have a separate, empty database. Moving a workspace between origins or browsers requires exporting a JSON backup and restoring it.
+- IndexedDB and localStorage are **origin-scoped**: `http://localhost:3000`, `http://127.0.0.1:3100`, and the hosted site `https://aliahasan399.github.io` each have a separate, empty database. Moving a workspace between origins or browsers requires exporting a JSON backup and restoring it.
 - Clearing site data for the origin (or the “Reset application data” action) removes the ledger. Private/incognito windows start empty and discard data when closed.
 - The `ThemeScript` inline script reads only localStorage theme keys to set the `dark` class and reduced-motion flag before hydration.
 
@@ -46,6 +46,7 @@ The “Connect demo bank” dialog is a **simulation** and says so in three plac
 - Accounts are stored with `isDemo: true`, a demo `institution` label (“Demo Bank (simulated)”), a Demo badge in the UI, and `demo-` id prefixes; transactions use `source: "bank-demo"`.
 - No credentials are requested, no bank login is opened, no network request is made, and the completion toast says “This is simulated data — no real bank was contacted.”
 - The same applies to on-demand demo scenarios (Salaried employee, University student, Freelancer with irregular income, Household): every record is fictional, tagged as demo, and removable with “Clear demo data”.
+- The hosted portfolio demo repeats a clear notice on the landing page, onboarding, privacy page, and Settings → Privacy: this is a public portfolio demo and visitors should not enter real bank credentials, card numbers, or other sensitive banking information. No real Plaid credentials, bank logins, or payment processing exist anywhere in the app.
 
 ## 5. Disabled Plaid provider
 
@@ -108,9 +109,13 @@ There is no server-side copy of user data to delete; deleting local data removes
 
 ## 9. Deployment considerations
 
-- When **self-hosting** PocketLedger, serve it over HTTPS so the origin is trustworthy and the browser storage is tied to a stable origin. Because there is no data plane on the server, compromising the static host does not expose users' ledgers — but serving modified JavaScript would, so host integrity and a Content Security Policy matter for any deployment.
+- **Production hosting:** PocketLedger is deployed as a static export on **GitHub Pages** at <https://aliahasan399.github.io/Frontend-Project-pocketLedger/> (HTTPS enforced, publishing source `GitHub Actions`). `.github/workflows/deploy.yml` builds `out/` with `GITHUB_PAGES=true` and deploys it through GitHub's official Pages actions.
+- **Hosting-provider data:** GitHub serves the HTML, CSS, JavaScript, favicon, and bundled font files. As with any web host, GitHub may keep standard access logs under its own privacy statement; PocketLedger adds no analytics, cookies, tracking pixels, or third-party scripts. The app never sends ledger data over the network.
+- **Origin isolation:** IndexedDB and localStorage are scoped to the production origin `https://aliahasan399.github.io` and the visitor's browser profile. The live site starts empty on first visit, stays local to that browser, and does not sync with other visitors, devices, or `localhost` workspaces.
+- **Static hosting boundary:** GitHub Pages only serves static files. There are no API routes, server actions, cookies, middleware, or runtime secrets in the deployment; the Plaid provider remains disabled and simulated data stays labelled as simulated.
+- **Host integrity:** because the browser executes the static JavaScript served by GitHub Pages, compromising that host or account could expose ledger data; HTTPS is enforced and repository write access should stay protected. When self-hosting, serve over HTTPS and consider a Content Security Policy.
 - **Never** add third-party analytics, session replay, or remote font/script tags to a local-first finance app without updating this document and the in-app privacy panel; those would contradict the current claims.
-- The repository contains no secrets. Only `NEXT_PUBLIC_*` variables are read in client code (link destinations).
+- The repository contains no secrets. Only `NEXT_PUBLIC_*` variables are read in client code (link destinations), and they contain public URLs only.
 
 ## 10. Reporting a concern
 

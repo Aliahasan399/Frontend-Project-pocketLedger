@@ -4,7 +4,7 @@ This document describes how PocketLedger is structured and how data moves throug
 
 ## 1. Application architecture at a glance
 
-PocketLedger is a Next.js 16 App Router application whose pages are statically prerendered while all financial data lives in the browser.
+PocketLedger is a Next.js 16 App Router application whose pages are statically prerendered while all financial data lives in the browser. The production site is a static export hosted on GitHub Pages.
 
 | Layer | Location | Responsibility |
 |---|---|---|
@@ -208,8 +208,19 @@ No network requests exist in the codebase for banking, exchange rates, analytics
 - Mobile navigation (`mobile-nav.tsx`) shows four primary destinations (Dashboard, Transactions, Budgets, Goals) plus a **More** sheet containing Calendar, Accounts, Recurring, Reports, Insights, Settings and quick actions.
 - The root layout renders Sonner's `<Toaster richColors closeButton />` once; feature code calls `toast.success/info/error`, including undo actions for deletes and contribution removals.
 
-## 12. Deployment assumptions
+## 12. Deployment architecture
 
-- Any Node host capable of running `next build` + `next start` (or a platform with first-class Next.js support) can serve the app. It is a static-ish client app with no server data routes; all data stays on the visitor's device.
+### GitHub Pages (production)
+
+- The public site is a static export deployed to <https://aliahasan399.github.io/Frontend-Project-pocketLedger/> by `.github/workflows/deploy.yml` on pushes to `main` and manual `workflow_dispatch`.
+- Setting `GITHUB_PAGES=true` when running `next build` switches `next.config.ts` to `output: "export"`, `basePath: "/Frontend-Project-pocketLedger"`, `trailingSlash: true`, and `images: { unoptimized: true }`. The build writes the complete site to `out/`.
+- `public/.nojekyll` is copied to `out/.nojekyll` and included in the uploaded Pages artifact (`include-hidden-files: true`) so GitHub Pages serves the `_next` directory verbatim.
+- Every route is emitted as `out/<route>/index.html`; unknown paths receive the prerendered `404.html`. `next/link`, App Router navigation, `next/font` assets, and favicon URLs are all prefixed with the base path. Client-router segment prefetch payloads (for example `out/app/settings/__next.app.settings.__PAGE__.txt`) are static files alongside each route.
+- The workflow's build job runs `next typegen`, `tsc --noEmit`, `eslint src`, `vitest run`, the Pages static export, and output verification before uploading the artifact. The deploy job uses GitHub's official Pages actions (`configure-pages`, `upload-pages-artifact`, `deploy-pages`) with job-scoped permissions (`pages: write`, `id-token: write` on deploy only). No repository secrets are used.
+- There is no server runtime on GitHub Pages: no API routes, SSR, ISR, middleware, rewrites, or image optimizer. None are needed because the workspace is entirely client-side; the only server responsibility is serving static HTML/CSS/JS/font files over HTTPS.
+
+### Local development and normal production builds
+
+- `npm run dev`, `npm run build`, and `npm run start` do not set `GITHUB_PAGES`, so they keep the normal Next.js output and root-relative URLs used by Playwright and local development.
 - There is no database, cron job, or secret required.
-- Because data is browser-local, the same workspace is visible only in the same browser profile and origin (origin changes, e.g. localhost → production domain, start from an empty workspace unless a JSON backup is restored).
+- Because data is browser-local, the same workspace is visible only in the same browser profile and origin. `http://localhost:3000`, `http://127.0.0.1:3100`, and `https://aliahasan399.github.io` each have separate storage; moving between them requires exporting and restoring a JSON backup.

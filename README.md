@@ -4,7 +4,9 @@
 
 PocketLedger is a local-first personal finance and expense-management workspace built with Next.js, React, TypeScript, and IndexedDB. It tracks spending across accounts, plans monthly budgets, monitors recurring bills and subscriptions, grows savings goals from a contribution ledger, imports bank CSV statements through a review-first wizard, and explains every insight with the arithmetic behind it.
 
-No account, no server, no bank login. Your ledger lives in your browser, and every simulated integration is clearly labelled as simulated.
+**[Open the Live Demo →](https://aliahasan399.github.io/Frontend-Project-pocketLedger/)** — deployed as a static site on GitHub Pages. [![Deploy to GitHub Pages](https://github.com/Aliahasan399/Frontend-Project-pocketLedger/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/Aliahasan399/Frontend-Project-pocketLedger/actions/workflows/deploy.yml)
+
+No account, no application backend, no bank login. Your ledger lives in your browser, and every simulated integration is clearly labelled as simulated. The public site is a portfolio demo: please do not enter real bank credentials, card numbers, or other sensitive banking information.
 
 [Architecture](docs/ARCHITECTURE.md) · [Data model](docs/DATA_MODEL.md) · [Financial calculations](docs/FINANCIAL_CALCULATIONS.md) · [CSV import](docs/CSV_IMPORT.md) · [Privacy & security](docs/SECURITY_AND_PRIVACY.md) · [Testing](docs/TESTING.md) · [Case study](docs/CASE_STUDY.md)
 
@@ -28,13 +30,14 @@ No account, no server, no bank login. Your ledger lives in your browser, and eve
 14. [Available scripts](#available-scripts)
 15. [Testing](#testing)
 16. [Production build](#production-build)
-17. [Project structure](#project-structure)
-18. [Design system and accessibility](#design-system-and-accessibility)
-19. [Known limitations](#known-limitations)
-20. [Roadmap](#roadmap)
-21. [Documentation index](#documentation-index)
-22. [Regenerating screenshots](#regenerating-screenshots)
-23. [Honesty statement](#honesty-statement)
+17. [Deployment (GitHub Pages)](#deployment-github-pages)
+18. [Project structure](#project-structure)
+19. [Design system and accessibility](#design-system-and-accessibility)
+20. [Known limitations](#known-limitations)
+21. [Roadmap](#roadmap)
+22. [Documentation index](#documentation-index)
+23. [Regenerating screenshots](#regenerating-screenshots)
+24. [Honesty statement](#honesty-statement)
 
 ---
 
@@ -240,6 +243,8 @@ Full details: **[docs/CSV_IMPORT.md](docs/CSV_IMPORT.md)**.
 - **No encryption-at-rest claim.** Browser storage is not automatically encrypted. Anyone using this browser profile can read the data, and clearing site data deletes it. Export a JSON backup before clearing browser storage.
 - **Simulated integrations stay labelled.** “Connect demo bank” adds sample accounts from demo institutions with a “Demo” badge and a notice that no bank was contacted. Demo scenarios tag every record as demo.
 - **No secrets in the repo.** The only environment variables are optional `NEXT_PUBLIC_*` link destinations for the landing page.
+- **Static hosting:** the public demo is a static export on GitHub Pages. GitHub serves the HTML, CSS, JS, and font files and may keep standard access logs under its own privacy statement; PocketLedger adds no analytics or tracking, and ledger data never leaves the browser. IndexedDB and localStorage are scoped to the production origin, so the live site has its own workspace separate from `localhost`.
+- **Portfolio demo notice:** the landing page, onboarding, privacy page, and Settings → Privacy ask visitors not to enter real bank credentials, card numbers, or other sensitive banking information. All demo data is fictional.
 
 Full details: **[docs/SECURITY_AND_PRIVACY.md](docs/SECURITY_AND_PRIVACY.md)**.
 
@@ -299,6 +304,7 @@ All data is stored locally; neither development nor production requires an API k
 |---|---|
 | `npm run dev` | Start the Next.js dev server (Turbopack) |
 | `npm run build` | Create an optimised production build |
+| `GITHUB_PAGES=true npm run build` | Create the static GitHub Pages export in `out/` (in PowerShell set `$env:GITHUB_PAGES='true'` before `npm run build`) |
 | `npm run start` | Serve the production build |
 | `npm run lint` | Run ESLint (`eslint`) |
 | `npm run typecheck` | Type-check with `tsc --noEmit` |
@@ -312,6 +318,7 @@ All data is stored locally; neither development nor production requires an API k
 ## Testing
 
 ```bash
+npx next typegen          # generate Next.js route types on a clean checkout
 npx tsc --noEmit          # TypeScript
 npx eslint src            # ESLint (errors and warnings)
 npx vitest run            # 174 tests / 12 files
@@ -325,6 +332,8 @@ Verified results for this release:
 - **Vitest:** **174 / 174** tests pass across 12 files — money formatting/parsing, date periods, account balances & currency conversion, cash-flow summaries, series bucketing, budgets, recurring schedules & equivalents, goals, rule-based categorisation, CSV parsing/mapping/normalisation/duplicates/export, demo-scenario integrity, Dexie repositories & backups (against `fake-indexeddb`), insights/forecast/anomalies, transaction form schema, and component tests for shared UI primitives, theme controls, and the landing walkthrough.
 - **Playwright:** **17 / 17** tests pass against the production build in headless Chrome at 1440×900 and 390×844 — onboarding (demo and empty paths), add/duplicate/edit/reload/delete+undo, quick expense, dashboard totals, transfer neutrality, budget thresholds with a custom category, recurring create/record/pause/resume, goal contributions to completion, CSV import (invalid file, ambiguous dates, atomic import, error report download, duplicate review), JSON backup export/validation/restore, command palette, keyboard shortcuts, theme persistence, notifications, all desktop and mobile routes without horizontal overflow, and mobile navigation flows.
 - **Production build:** all 15 routes prerender successfully.
+- **GitHub Pages static export:** `GITHUB_PAGES=true npm run build` succeeds and writes all 14 page routes, `404.html`, `.nojekyll`, favicon, base-path-prefixed assets, and client-router prefetch payloads to `out/`. The export passed **72 / 72** checks against a local static server at `/Frontend-Project-pocketLedger/`, and the deployed site at <https://aliahasan399.github.io/Frontend-Project-pocketLedger/> passed **72 / 72** live browser checks.
+- **CI/CD:** `.github/workflows/deploy.yml` runs type generation, TypeScript, ESLint, Vitest, the Pages static export, output verification, upload, and deploy on every push to `main`.
 
 Test files live next to their subject (`src/**/__tests__/*.test.ts[x]`) and in `tests/e2e/`. Details, coverage notes, and limitations: **[docs/TESTING.md](docs/TESTING.md)**.
 
@@ -337,7 +346,25 @@ npm run build
 npm run start        # serves on http://localhost:3000
 ```
 
-The production `next start` server is only needed to serve the statically prerendered pages; all persistence and computation happen in the browser.
+The production `next start` server is only needed to serve the statically prerendered pages; all persistence and computation happen in the browser. Local builds keep root-relative URLs and do not use the GitHub Pages base path.
+
+---
+
+## Deployment (GitHub Pages)
+
+**Live site:** <https://aliahasan399.github.io/Frontend-Project-pocketLedger/> (HTTPS enforced, publishing source **GitHub Actions**).
+
+| Aspect | How it works |
+|---|---|
+| Static export | `GITHUB_PAGES=true npm run build` enables `output: "export"`, `basePath: "/Frontend-Project-pocketLedger"`, `trailingSlash: true`, and `images.unoptimized: true` in `next.config.ts`, emitting the site to `out/`. `public/.nojekyll` ships in the artifact so GitHub Pages serves the `_next` directory. |
+| Local vs Pages builds | `npm run dev`, `npm run build`, and `npm run start` do not set the flag, so local development and Playwright keep root-relative `/` URLs. The Pages build uses the repository sub-path; all `next/link` routes, App Router navigation, fonts, favicon, and `_next` assets are prefixed automatically (no raw root-relative asset paths exist). |
+| Routes | Every route is prerendered to `out/<route>/index.html`; `out/404.html` serves the custom not-found page for unknown URLs. Trailing slashes make nested routes work on direct load and refresh without JavaScript redirects. |
+| Workflow | `.github/workflows/deploy.yml` runs on every push to `main` and on `workflow_dispatch`. The **build** job installs from `package-lock.json`, runs `next typegen`, `tsc --noEmit`, `eslint src`, `vitest run`, configures Pages, builds the static export, verifies route files, assets, base path, and prefetch payloads, and uploads the Pages artifact with `actions/upload-pages-artifact@v5`. The **deploy** job (`needs: build`, `github-pages` environment) deploys with `actions/deploy-pages@v5` using OIDC. |
+| Permissions & concurrency | Workflow default is `contents: read`; the deploy job alone receives `pages: write` and `id-token: write` (the build job gets `pages: read` for `configure-pages`). Concurrency group `github-pages` queues newer deployments instead of cancelling one mid-deploy. No repository secrets or external deployment services are used. |
+| Hosting limitations | GitHub Pages is static-only: there is no Node server, SSR, ISR, API route, or image optimizer. PocketLedger needs none of these because all persistence and calculations run in the browser. IndexedDB and localStorage are tied to the production origin and browser profile: each visitor has a private local workspace, not a shared or synced account. GitHub may keep standard access logs as the static host; no analytics were added. |
+| Demo safety | This is a portfolio demo. The landing page, onboarding, privacy page, and Settings → Privacy ask visitors not to enter real bank credentials, card numbers, or other sensitive banking information. Plaid remains disabled and bank connections remain simulated. |
+
+To reproduce the Pages build locally, run `GITHUB_PAGES=true npm run build` on a POSIX shell (or `$env:GITHUB_PAGES='true'; npm run build` in PowerShell) and serve `out/` at the `/Frontend-Project-pocketLedger/` path. The workflow builds on `ubuntu-latest` and verifies the exported output before deploying.
 
 ---
 
@@ -345,7 +372,9 @@ The production `next start` server is only needed to serve the statically preren
 
 ```text
 pocketledger/
+├── .github/workflows/deploy.yml # GitHub Pages build, verification, and deploy
 ├── docs/                      # technical documentation & screenshots
+├── public/.nojekyll           # keep _next assets served verbatim on GitHub Pages
 ├── scripts/capture-screenshots.mjs
 ├── tests/e2e/                 # Playwright specs + helpers
 ├── src/
@@ -409,6 +438,8 @@ pocketledger/
 - **Timezone preference is stored but not applied.** Dates are local calendar dates (`YYYY-MM-DD`) computed with the browser's local timezone.
 - **Performance:** the workspace snapshot loads all tables into memory (loaded through Dexie), and the transaction table is paginated rather than virtualised — comfortable for personal-scale ledgers and the 5,000-row import cap, not for millions of rows.
 - **No formal accessibility certification.** The UI follows WCAG 2.2 AA practices and was exercised with keyboard flows and semantic queries in Playwright, but no manual screen-reader or third-party audit has been recorded.
+- **Static hosting only.** GitHub Pages has no Node runtime, so server-side rendering, API routes, ISR, and runtime image optimization are unavailable. PocketLedger is fully static and needs none of them; real bank sync would require adding a separate backend. CI does not run Playwright (it runs typegen, TypeScript, ESLint, Vitest, and the Pages static export), so E2E remains a local check using installed Chrome.
+- **Production origin is separate.** The live site stores data under `https://aliahasan399.github.io`, separate from `localhost`; nothing syncs across devices or browser profiles. GitHub may keep standard access logs as the static host.
 - **Browser coverage:** Playwright runs on installed Chrome only (desktop and Chromium mobile emulation); Firefox and WebKit are not configured.
 - **No license file** is included yet — add one before redistributing.
 
@@ -435,12 +466,12 @@ pocketledger/
 | Document | What it covers |
 |---|---|
 | [README.md](README.md) | This overview |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Routes, shell, component & feature organisation, data flow, state, repositories, integration boundaries |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Routes, shell, component & feature organisation, data flow, state, repositories, integration boundaries, static export & GitHub Pages deployment |
 | [docs/DATA_MODEL.md](docs/DATA_MODEL.md) | All 12 IndexedDB tables, entities, relationships, Zod validation, versioning, data lifecycle |
 | [docs/FINANCIAL_CALCULATIONS.md](docs/FINANCIAL_CALCULATIONS.md) | Minor units, balances, cash flow, transfers, refunds, budgets, goals, recurring maths, FX, date windows, edge cases |
 | [docs/CSV_IMPORT.md](docs/CSV_IMPORT.md) | Wizard, validation, mapping, date detection, debit/credit, duplicates, atomic import, error reports, exports |
-| [docs/SECURITY_AND_PRIVACY.md](docs/SECURITY_AND_PRIVACY.md) | Local-first model, storage limits, no encryption claim, simulated vs real banking, export/deletion |
-| [docs/TESTING.md](docs/TESTING.md) | Unit, repository, component and Playwright strategy, commands, verified results, browser coverage, limits |
+| [docs/SECURITY_AND_PRIVACY.md](docs/SECURITY_AND_PRIVACY.md) | Local-first model, storage limits, no encryption claim, simulated vs real banking, export/deletion, GitHub Pages hosting privacy |
+| [docs/TESTING.md](docs/TESTING.md) | Unit, repository, component and Playwright strategy, CI, static export and live verification, commands, verified results, browser coverage, limits |
 | [docs/CASE_STUDY.md](docs/CASE_STUDY.md) | Portfolio case study: problem, design, architecture, complex challenges, decisions, limitations, next steps |
 
 ---

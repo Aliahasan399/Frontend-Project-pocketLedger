@@ -11,6 +11,7 @@ PocketLedger's correctness depends on calculations and data integrity, so testin
 | Types | `tsc --noEmit` (strict) | `tsconfig.json` |
 | Lint | ESLint 10 (`eslint-config-next` core-web-vitals + TypeScript + React Hooks rules) | `eslint.config.mjs` |
 | Production build | `next build` (Turbopack) | `next.config.ts` |
+| Static export & deploy | `GITHUB_PAGES=true npm run build` + GitHub Actions Pages workflow | `out/`, `.github/workflows/deploy.yml` |
 
 Configuration:
 
@@ -20,11 +21,13 @@ Configuration:
 ## 2. Commands
 
 ```bash
+npx next typegen          # generate Next.js route types on a clean checkout
 npx tsc --noEmit          # type check
 npx eslint src            # lint (errors and warnings)
 npx vitest run            # unit + repository + component tests
 npm run build             # production build (required before E2E)
 npx playwright test       # end-to-end (auto-starts next start on :3100 or reuses one)
+GITHUB_PAGES=true npm run build   # static export to out/ for GitHub Pages
 ```
 
 Other useful commands: `npm run test:watch` for Vitest watch mode, `npx playwright test tests/e2e/02-transactions.spec.ts` for one spec, `npx vitest run src/lib/csv` for one folder.
@@ -98,8 +101,17 @@ Final verification run for the released commit (see the release report for the e
 | Vitest | `npx vitest run` | **12 files, 174 tests — 174 passed** |
 | Production build | `npm run build` | **Passed — 15 routes prerendered** |
 | Playwright | `npx playwright test` | **6 spec files, 17 tests — 17 passed** |
+| GitHub Pages static export | `GITHUB_PAGES=true npm run build` | **Passed — 14 page routes + 404.html, .nojekyll, flat prefetch payloads** |
+| Local static-server export check | Playwright against `out/` at `/Frontend-Project-pocketLedger/` | **72 / 72 browser checks passed** |
+| Hosted site verification | Playwright against <https://aliahasan399.github.io/Frontend-Project-pocketLedger/> | **72 / 72 browser checks passed** |
 
 The Vitest totals comprise 10 pure/unit files (150 tests), 1 repository file (17 tests), and 1 component file (7 tests); Playwright adds 17 browser-level flows.
+
+### CI/CD and hosted verification
+
+The GitHub Actions workflow `.github/workflows/deploy.yml` runs on every push to `main` and on `workflow_dispatch`: `npm ci`, `npx next typegen`, `npx tsc --noEmit`, `npx eslint src`, `npx vitest run`, `GITHUB_PAGES=true npm run build`, static-output checks (all route files, `.nojekyll`, favicon, prefixed links/assets, flat client-router prefetch payloads, and no `/api/` references), artifact upload, and deploy to GitHub Pages.
+
+The static export was exercised locally with a static HTTP server mounted at `/Frontend-Project-pocketLedger/` and then on the deployed site at <https://aliahasan399.github.io/Frontend-Project-pocketLedger/> in headless Chrome. Both runs covered all 14 routes with direct loads and reloads, demo onboarding and IndexedDB seeding/persistence, browser back/forward, command palette, theme persistence, custom 404, zero console/page errors, zero unexpected 4xx/5xx responses, and no horizontal overflow at 1440×900 and 390×844.
 
 ## 8. Browser coverage
 
@@ -118,6 +130,6 @@ The Vitest totals comprise 10 pure/unit files (150 tests), 1 repository file (17
 - No component tests for the large feature views (transactions table, reports, calendar) beyond schema/unit coverage and the Playwright flows.
 - `fake-indexeddb` covers repository behaviour but not every browser quirk of IndexedDB; Playwright exercises real IndexedDB in Chrome.
 - Tests run sequentially (`workers: 1`) to keep IndexedDB state isolated per browser context; the suite takes roughly three minutes locally.
-- No CI workflow is committed yet; all results were produced locally on the development machine and must be re-run on a new machine.
+- CI (`.github/workflows/deploy.yml`) runs type generation, TypeScript, ESLint, Vitest, and the GitHub Pages static export on Linux. Playwright is not yet part of CI because it depends on the installed Chrome channel; the 17 E2E tests and the 72-check browser verification passes were run locally on Windows (the hosted pass against the live GitHub Pages URL).
 - Time-dependent tests use fixed reference dates (`new Date(2026, 2, 15)` etc.) or demo data generated relative to the current date; the E2E suite runs the demo scenario relative to the day it executes.
 - The E2E suite assumes the installed Chrome channel; see the README prerequisite note for machines without Chrome.

@@ -208,6 +208,7 @@ More: [TESTING.md](TESTING.md).
 | No auto-posted recurring payments | Prevents surprise duplicate transactions and keeps the ledger trustworthy | One click per payment (Record / Mark paid) |
 | Single workspace snapshot via Dexie liveQuery | Simple, consistent reactivity for personal-scale data | Whole-table reads; not designed for millions of rows |
 | Next.js App Router with client shell | Static prerender for fast first paint plus a rich client workspace | Slightly larger client bundle than a pure SPA page |
+| Static export to GitHub Pages via GitHub Actions | Zero-cost public hosting with no server runtime, API routes, or secrets to manage | No SSR/API capability on the host; the static host must serve the unchanged JavaScript |
 | Radix/shadcn primitives and one icon family | Accessible behaviour with consistent styling | Some generated primitive code to maintain |
 | Custom `ChartFrame` wrapper | Accessible summaries and empty states for every chart | A little boilerplate per chart |
 
@@ -219,7 +220,7 @@ More: [TESTING.md](TESTING.md).
 - **Recurring reminders** are in-app; browser notifications work only while a tab is open after explicit opt-in (no service worker/push server).
 - **Forecast and insights are heuristics**, not financial advice; goal contributions are a separate ledger from account transfers.
 - **Stored timezone preference is not applied** to date calculations (local calendar dates are used).
-- **No automated accessibility audit or CI pipeline**; browser coverage is Chrome only; no visual-regression baseline.
+- **No automated accessibility audit and Playwright is not in CI**; GitHub Actions runs type generation, TypeScript, ESLint, Vitest, the static export, and deployment; browser coverage is Chrome only; no visual-regression baseline.
 - **No license file** yet.
 
 ## 12. Future improvements
@@ -232,7 +233,7 @@ More: [TESTING.md](TESTING.md).
 6. Goal contributions optionally linked to account transfers; split expenses; local receipt attachments.
 7. Shared household mode (requires sync backend/CRDT).
 8. Virtualised tables and persisted report filters for very large ledgers.
-9. CI pipeline running typecheck, lint, Vitest, Playwright, build, axe-core accessibility checks, and visual snapshots across Chrome/Firefox/WebKit.
+9. Extend the GitHub Actions pipeline to run Playwright, axe-core accessibility checks, and visual snapshots across Chrome/Firefox/WebKit.
 10. Interface localisation (including Bengali UI strings).
 
 ## 13. Results (verified, not estimated)
@@ -240,6 +241,7 @@ More: [TESTING.md](TESTING.md).
 - Working application across 15 routes (14 pages + 404), statically prerendered, with light/dark themes and responsive layouts at 320–1920 px targets (verified at 1440×900 and 390×844 in automated tests).
 - **174 unit, repository, and component tests** passing across 12 files; **17 end-to-end flows** passing in headless Chrome; TypeScript, ESLint, and production build passing.
 - **23 genuine screenshots** captured from the production build in `docs/screenshots/`.
+- Publicly deployed as a static export on GitHub Pages at <https://aliahasan399.github.io/Frontend-Project-pocketLedger/> via GitHub Actions; live verification passed 72/72 browser checks at 1440×900 and 390×844, including all routes, reloads, IndexedDB persistence, and zero console or unexpected network errors.
 - No performance scores, user counts, testimonials, or business results are claimed; none were measured.
 
 ---

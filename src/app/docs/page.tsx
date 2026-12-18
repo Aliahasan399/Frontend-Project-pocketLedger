@@ -60,7 +60,7 @@ export default function DocsPage() {
                   <h2 className="text-base font-semibold tracking-tight">{doc.title}</h2>
                   <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{doc.description}</p>
                 </div>
-                <p className="mt-auto font-mono text-[11px] text-muted-foreground">docs/{doc.file}</p>
+                <p className="mt-auto font-mono text-[11px] text-muted-foreground">{doc.file === "README.md" ? "README.md · repository root" : `docs/${doc.file}`}</p>
               </a>
             );
           })}

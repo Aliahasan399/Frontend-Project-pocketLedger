@@ -381,7 +381,7 @@ export default function LandingPage() {
                 </div>
                 <h3 className="mt-3 text-xl font-semibold tracking-tight">Answers you can trace back to the numbers</h3>
                 <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">
-                  Eight report views and a deterministic insights engine. Every observation expands to show its formula and figures — and is left out entirely
+                  Seven report sections and a deterministic insights engine. Every observation expands to show its formula and figures — and is left out entirely
                   when the data is not there.
                 </p>
                 <div className="mt-5 grid gap-3 sm:grid-cols-[1.1fr_1fr]">
@@ -546,7 +546,7 @@ export default function LandingPage() {
                 {[
                   { value: "150+", label: "unit, repository & component tests" },
                   { value: "12", label: "IndexedDB tables with zod validation" },
-                  { value: "8", label: "report views plus insights & forecast" },
+                  { value: "7", label: "report sections plus insights & forecast" },
                   { value: "0", label: "runtime network calls or secrets" },
                 ].map((stat) => (
                   <div key={stat.label} className="rounded-2xl border border-border bg-card p-5">

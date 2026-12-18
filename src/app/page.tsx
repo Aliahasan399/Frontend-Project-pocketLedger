@@ -74,7 +74,7 @@ const FAQS = [
   },
   {
     q: "Is this a real product or a portfolio project?",
-    a: "It is a portfolio-grade frontend engineering project built as a complete, working product: local-first persistence, real CRUD, tested financial calculations, accessible charts, responsive layouts, and honest limitations. The demo data is fictional and no real bank is connected.",
+    a: "It is a portfolio-grade frontend engineering project built as a complete, working product: local-first persistence, real CRUD, tested financial calculations, accessible charts, responsive layouts, and honest limitations. The demo data is fictional and no real bank is connected. This is a public portfolio demo hosted on GitHub Pages: please do not enter real bank credentials, card numbers, or other sensitive banking information.",
   },
 ];
 
@@ -116,6 +116,9 @@ export default function LandingPage() {
               </div>
               <p className="mt-4 text-xs text-muted-foreground">
                 Local-first · No bank login · Starts with a guided setup and optional sample data
+              </p>
+              <p className="mx-auto mt-2 max-w-xl text-[11px] leading-relaxed text-muted-foreground">
+                Portfolio demo: please do not enter real bank credentials, card numbers, or other sensitive banking information.
               </p>
             </div>
 
@@ -653,7 +656,10 @@ export default function LandingPage() {
               <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
                 {siteConfig.tagline} A local-first personal finance workspace built as a portfolio-grade frontend project.
               </p>
-              <p className="text-[11px] text-muted-foreground">Demo data is fictional. No real bank connections.</p>
+              <p className="text-[11px] leading-relaxed text-muted-foreground">
+                Portfolio demo — please do not enter real bank credentials, card numbers, or other sensitive banking information. Demo data is fictional; no real
+                bank connections.
+              </p>
             </div>
             <div>
               <p className="text-xs font-medium tracking-[0.14em] text-muted-foreground uppercase">Product</p>

@@ -1,0 +1,121 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Read the repository by default. Publishing permissions are granted only to
+# the deploy job below so the build/test job cannot publish or mint tokens.
+permissions:
+  contents: read
+
+# Never let two production deployments compete; queue a newer run instead of
+# cancelling one mid-deploy.
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build static site
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      # configure-pages only reads the Pages site (enablement stays false; the
+      # repository is already configured to publish from GitHub Actions).
+      pages: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install dependencies from lockfile
+        run: npm ci
+
+      - name: Type check
+        run: npx tsc --noEmit
+
+      - name: Lint
+        run: npx eslint src
+
+      - name: Unit, repository, and component tests
+        run: npx vitest run
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v6
+
+      - name: Build static export for GitHub Pages
+        env:
+          GITHUB_PAGES: "true"
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: npm run build
+
+      - name: Verify static export output
+        run: |
+          set -euo pipefail
+          test -f out/index.html
+          test -f out/404.html
+          test -f out/.nojekyll
+          test -f out/favicon.ico
+          test -d out/_next/static
+          # Client-router prefetch payloads for nested routes must exist as flat
+          # dotted files (the local static-server run verified these resolve 200).
+          test -f out/app/settings/__next.app.settings.__PAGE__.txt
+          test -f out/app/__next.app.__PAGE__.txt
+          if find out -type d -name '__next.*' | grep -q .; then
+            echo "Segment prefetch payloads were written to nested folders instead of flat files"
+            exit 1
+          fi
+          for route in onboarding docs privacy app app/transactions app/budgets app/accounts app/recurring app/goals app/reports app/calendar app/insights app/settings; do
+            test -f "out/$route/index.html" || { echo "Missing exported route: $route"; exit 1; }
+          done
+
+          # The project-site base path must be baked into Next's assets and links.
+          grep -q '/Frontend-Project-pocketLedger/_next/' out/index.html
+          grep -q 'href="/Frontend-Project-pocketLedger/app/"' out/index.html
+          grep -q '/Frontend-Project-pocketLedger/_next/' out/404.html
+
+          # No prerendered page may reference a root-relative URL outside the base path.
+          if grep -rEo '(href|src)="/([^"]*)"' out --include='*.html' | grep -vE '(href|src)="/Frontend-Project-pocketLedger/'; then
+            echo "Found an asset or link outside the GitHub Pages base path"
+            exit 1
+          fi
+
+          # Static export boundary: no server API endpoints in the client bundle.
+          if grep -rqE '"/api/' out/_next/static/chunks; then
+            echo "Unexpected /api/ reference in client bundle"
+            exit 1
+          fi
+
+          echo "Static export verified: $(find out -type f | wc -l) files"
+          du -sh out
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: out
+          # .nojekyll must ship in the artifact so Pages serves _next assets.
+          include-hidden-files: true
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy artifact to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

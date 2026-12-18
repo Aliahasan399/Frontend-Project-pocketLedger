@@ -34,6 +34,7 @@ const SECTIONS = [
     title: "What leaves your browser",
     body: [
       "Nothing. The application has no backend, no analytics product, no advertising pixels, and no error-reporting SDK.",
+      "PocketLedger is hosted as a static portfolio site on GitHub Pages. GitHub serves the HTML, CSS, JavaScript, and font files and may keep standard access logs under its own privacy statement; the app itself never sends your ledger data.",
       "CSV files are parsed on this device and never uploaded. Exports are generated in memory and downloaded directly. Demo scenarios and simulated bank connections are created locally.",
       "Fonts are bundled at build time through Next.js font optimization; charts, icons, and styles ship with the app.",
     ],
@@ -74,6 +75,10 @@ export default function PrivacyPage() {
         <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
           PocketLedger is local-first by design. This page explains exactly where your data lives, what the limits of browser storage are, what is simulated, and
           what real bank connectivity would require.
+        </p>
+        <p className="mt-5 max-w-2xl rounded-xl border border-border bg-muted/40 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
+          <span className="font-medium text-foreground">Portfolio demo:</span> This is a public portfolio project hosted on GitHub Pages. Please do not enter real
+          bank credentials, card numbers, or other sensitive banking information. Your ledger stays in this browser profile; it is not uploaded or synced.
         </p>
 
         <div className="mt-10 space-y-4">

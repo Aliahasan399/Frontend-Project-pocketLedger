@@ -814,6 +814,7 @@ function PrivacyPanel() {
       title: "What leaves your browser",
       points: [
         "Nothing. PocketLedger has no backend, no analytics, no advertising, no error-reporting SDK, and makes no runtime API calls.",
+        "PocketLedger is hosted as a static site on GitHub Pages. GitHub serves the site files and may keep standard access logs under its own privacy statement; the app never sends your ledger data.",
         "CSV files you import and files you export are read or generated entirely on this device. They are never uploaded.",
         "Fonts are bundled by Next.js at build time; the app does not call third-party font or chart services.",
       ],
@@ -843,7 +844,8 @@ function PrivacyPanel() {
         <p>
           <span className="font-medium text-foreground">Plain-language privacy summary.</span> PocketLedger is a local-first portfolio application. It is
           honest about what browser storage is and is not: convenient and private by default against remote servers, but not encrypted at rest on this device
-          and not a replacement for a bank.
+          and not a replacement for a bank. This public portfolio demo asks that you do not enter real bank credentials, card numbers, or sensitive banking
+          information.
         </p>
       </div>
 

@@ -333,6 +333,10 @@ export function OnboardingWizard() {
                     Skip setup and explore the demo
                   </Button>
                 </div>
+                <p className="rounded-lg border border-border bg-muted/40 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
+                  <span className="font-medium text-foreground">Portfolio demo:</span> PocketLedger is a public portfolio project. Please do not enter real bank
+                  credentials, card numbers, or other sensitive banking information.
+                </p>
               </section>
             ) : null}
 
@@ -674,7 +678,8 @@ export function OnboardingWizard() {
 
                 <div className="rounded-xl bg-muted/40 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
                   <span className="font-medium text-foreground">Before you begin:</span> PocketLedger stores everything in this browser with IndexedDB. It is not
-                  encrypted at rest, so use it on a device you trust and export a JSON backup from Settings → Data when it matters.
+                  encrypted at rest, so use it on a device you trust and export a JSON backup from Settings → Data when it matters. This is a public portfolio
+                  demo: do not enter real bank credentials, card numbers, or other sensitive banking information.
                 </div>
 
                 {error ? (

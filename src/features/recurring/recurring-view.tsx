@@ -21,6 +21,7 @@ import {
 import { toast } from "sonner";
 import { useAppData } from "@/hooks/use-app-data";
 import { useFormatters } from "@/hooks/use-format";
+import { useClearNewParam } from "@/hooks/use-clear-new-param";
 import { createConversionContext } from "@/lib/calculations/currency";
 import {
   classifyDueDate,
@@ -103,6 +104,7 @@ function RecurringViewInner({ initialNew, initialFocus }: { initialNew: boolean;
   const [recordingId, setRecordingId] = useState<string | null>(null);
   const [focusId, setFocusId] = useState<string | null>(initialFocus);
   const [cancelledSubs, setCancelledSubs] = useState<Set<string>>(new Set());
+  const clearNewParam = useClearNewParam();
 
   const context = useMemo(
     () => createConversionContext(data?.exchangeRates ?? [], data?.preferences.baseCurrency ?? "BDT"),
@@ -519,7 +521,10 @@ function RecurringViewInner({ initialNew, initialFocus }: { initialNew: boolean;
         rule={editingRule}
         accounts={data.accounts}
         categories={data.categories}
-        onClose={() => setEditing({ open: false, ruleId: null })}
+        onClose={() => {
+          setEditing({ open: false, ruleId: null });
+          clearNewParam();
+        }}
       />
 
       <ConfirmDialog

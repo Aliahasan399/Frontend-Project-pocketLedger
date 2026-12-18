@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { useAppData } from "@/hooks/use-app-data";
+import { useAppData, AppDataProvider } from "@/hooks/use-app-data";
 import { useIsClient } from "@/hooks/use-is-client";
 import { FormattersProvider } from "@/hooks/use-format";
 import { useUIStore } from "@/stores/ui-store";
@@ -166,6 +166,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <FormattersProvider preferences={data.preferences}>
+      <AppDataProvider value={data}>
       <TooltipProvider delayDuration={250}>
         <a
           href="#main-content"
@@ -189,6 +190,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <TransactionDialog />
         <QuickExpenseDialog />
       </TooltipProvider>
+      </AppDataProvider>
     </FormattersProvider>
   );
 }

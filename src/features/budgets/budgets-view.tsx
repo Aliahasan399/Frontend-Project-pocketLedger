@@ -7,6 +7,7 @@ import { ChartPie, Lightbulb, LoaderCircle, MoreHorizontal, Pencil, Plus, Trash2
 import { toast } from "sonner";
 import { useAppData } from "@/hooks/use-app-data";
 import { useFormatters } from "@/hooks/use-format";
+import { useClearNewParam } from "@/hooks/use-clear-new-param";
 import { createConversionContext } from "@/lib/calculations/currency";
 import {
   buildBudgetRecommendations,
@@ -68,6 +69,7 @@ function BudgetsViewInner({ initialNew }: { initialNew: boolean }) {
 
   const [editing, setEditing] = useState<{ open: boolean; budgetId: string | null }>({ open: initialNew, budgetId: null });
   const [deleteTarget, setDeleteTarget] = useState<Budget | null>(null);
+  const clearNewParam = useClearNewParam();
 
   const context = useMemo(
     () => createConversionContext(data?.exchangeRates ?? [], data?.preferences.baseCurrency ?? "BDT"),
@@ -274,7 +276,7 @@ function BudgetsViewInner({ initialNew }: { initialNew: boolean }) {
                               : `${formatters.formatMoney(Math.abs(progress.remainingMinor), budget.currency)} over the limit`}
                         </p>
                       </div>
-                      <p className={cn("tabular text-2xl leading-none font-semibold", progress.status === "exceeded" && "text-destructive", progress.status === "warning" && "text-[color-mix(in_oklch,var(--warning),black_25%)] dark:text-warning")}>
+                      <p data-testid="budget-percent" className={cn("tabular text-2xl leading-none font-semibold", progress.status === "exceeded" && "text-destructive", progress.status === "warning" && "text-[color-mix(in_oklch,var(--warning),black_25%)] dark:text-warning")}>
                         {progress.percentUsed === null ? "—" : `${Math.round(progress.percentUsed)}%`}
                       </p>
                     </div>
@@ -316,7 +318,10 @@ function BudgetsViewInner({ initialNew }: { initialNew: boolean }) {
         key={editing.open ? (editing.budgetId ?? "new") : "closed"}
         open={editing.open}
         budget={editingBudget}
-        onClose={() => setEditing({ open: false, budgetId: null })}
+        onClose={() => {
+          setEditing({ open: false, budgetId: null });
+          clearNewParam();
+        }}
       />
 
       <ConfirmDialog

@@ -1,13 +1,22 @@
 "use client";
 
+import { createContext, useContext } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { loadAppData, type AppData } from "@/lib/db/app-data";
 
+const AppDataContext = createContext<AppData | undefined>(undefined);
+
 /**
- * Subscribes to every PocketLedger table. Any repository write re-runs the
- * query and updates every screen that reads it. Returns `undefined` while the
- * first snapshot loads (Dexie never runs the querier during SSR).
+ * Shares the workspace snapshot loaded by the app shell. Components rendered
+ * inside the shell read it synchronously from context, so dialogs and forms
+ * never capture empty defaults on their first render while IndexedDB resolves.
  */
+export const AppDataProvider = AppDataContext.Provider;
+
+/** Returns the workspace snapshot, or `undefined` while it is still loading. */
 export function useAppData(): AppData | undefined {
-  return useLiveQuery(() => loadAppData(), [], undefined);
+  const shared = useContext(AppDataContext);
+  // Outside the shell (onboarding, tests) this falls back to a live IndexedDB query.
+  const queried = useLiveQuery(async () => (shared ? shared : loadAppData()), [shared], shared);
+  return shared ?? queried;
 }

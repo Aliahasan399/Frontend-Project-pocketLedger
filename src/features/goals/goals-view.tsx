@@ -19,6 +19,7 @@ import {
 import { toast } from "sonner";
 import { useAppData } from "@/hooks/use-app-data";
 import { useFormatters } from "@/hooks/use-format";
+import { useClearNewParam } from "@/hooks/use-clear-new-param";
 import { createConversionContext } from "@/lib/calculations/currency";
 import { calculateGoalProgress, type GoalProgress } from "@/lib/calculations/goals";
 import { CURRENCIES, type GoalStatus, type CurrencyCode, type SavingsContribution, type SavingsGoal } from "@/types/domain";
@@ -97,6 +98,7 @@ function GoalsViewInner({ initialNew, initialFocus }: { initialNew: boolean; ini
   const [deleteTarget, setDeleteTarget] = useState<SavingsGoal | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(initialFocus);
   const [focusId] = useState<string | null>(initialFocus);
+  const clearNewParam = useClearNewParam();
 
   const context = useMemo(
     () => createConversionContext(data?.exchangeRates ?? [], data?.preferences.baseCurrency ?? "BDT"),
@@ -438,7 +440,10 @@ function GoalsViewInner({ initialNew, initialFocus }: { initialNew: boolean; ini
         open={goalDialog.open}
         goal={editingGoal}
         contributionCount={editingGoal ? (derived.contributionsByGoal.get(editingGoal.id)?.length ?? 0) : 0}
-        onClose={() => setGoalDialog({ open: false, goalId: null })}
+        onClose={() => {
+          setGoalDialog({ open: false, goalId: null });
+          clearNewParam();
+        }}
       />
 
       <ContributionDialog

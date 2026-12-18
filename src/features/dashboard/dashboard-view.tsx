@@ -125,6 +125,7 @@ function SummaryCard({
   note,
   emphasis = false,
   footer,
+  testId,
 }: {
   label: string;
   value: string;
@@ -132,6 +133,7 @@ function SummaryCard({
   note?: React.ReactNode;
   emphasis?: boolean;
   footer?: React.ReactNode;
+  testId?: string;
 }) {
   return (
     <Card className={cn("gap-0 py-0", emphasis && "bg-primary text-primary-foreground ring-primary")}>
@@ -147,7 +149,7 @@ function SummaryCard({
             <Icon className="size-4" aria-hidden />
           </span>
         </div>
-        <p className="tabular text-[26px] leading-tight font-semibold tracking-tight sm:text-[28px]">{value}</p>
+        <p data-testid={testId} className="tabular text-[26px] leading-tight font-semibold tracking-tight sm:text-[28px]">{value}</p>
         {note ? <div className={cn("leading-snug", emphasis ? "text-primary-foreground/75" : "")}>{note}</div> : null}
         {footer}
       </div>
@@ -364,6 +366,7 @@ export function DashboardView() {
       {/* Summary cards */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <SummaryCard
+          testId="stat-total-balance"
           label="Total balance"
           value={formatters.formatMoney(total.totalMinor, base)}
           icon={Wallet}
@@ -387,12 +390,14 @@ export function DashboardView() {
           }
         />
         <SummaryCard
+          testId="stat-income"
           label="Income"
           value={formatters.formatMoney(current.incomeMinor, base)}
           icon={ArrowUpRight}
           note={<DeltaNote change={percentChange(current.incomeMinor, previous.incomeMinor)} hasPrevious={range.hasComparablePrevious} goodWhenUp previousLabel={prevLabel} />}
         />
         <SummaryCard
+          testId="stat-expenses"
           label="Expenses"
           value={formatters.formatMoney(current.expensesMinor, base)}
           icon={ArrowDownLeft}
@@ -406,6 +411,7 @@ export function DashboardView() {
           }
         />
         <SummaryCard
+          testId="stat-net"
           label="Net cash flow"
           value={formatters.formatMoney(current.netMinor, base, { signDisplay: "exceptZero" })}
           icon={current.netMinor >= 0 ? PiggyBank : CreditCard}

@@ -21,6 +21,7 @@ import {
 import { toast } from "sonner";
 import { useAppData } from "@/hooks/use-app-data";
 import { useFormatters } from "@/hooks/use-format";
+import { useClearNewParam } from "@/hooks/use-clear-new-param";
 import { useUIStore } from "@/stores/ui-store";
 import { createConversionContext } from "@/lib/calculations/currency";
 import { calculateAccountActivity, calculateTotalBalance, withAccountBalances, type AccountWithBalance } from "@/lib/calculations/accounts";
@@ -91,6 +92,7 @@ function AccountsViewInner({ initialNew, initialFocus }: { initialNew: boolean; 
   const [detailId, setDetailId] = useState<string | null>(initialFocus);
   const [deleteTarget, setDeleteTarget] = useState<Account | null>(null);
   const [connectOpen, setConnectOpen] = useState(false);
+  const clearNewParam = useClearNewParam();
 
   const context = useMemo(
     () => createConversionContext(data?.exchangeRates ?? [], data?.preferences.baseCurrency ?? "BDT"),
@@ -293,7 +295,10 @@ function AccountsViewInner({ initialNew, initialFocus }: { initialNew: boolean; 
         account={editingAccount}
         defaultCurrency={base}
         transactionCount={editingAccount ? rows.find((row) => row.account.id === editingAccount.id)?.transactionCount ?? 0 : 0}
-        onClose={() => setEditingAccountId(null)}
+        onClose={() => {
+          setEditingAccountId(null);
+          clearNewParam();
+        }}
       />
 
       <AccountDetailSheet

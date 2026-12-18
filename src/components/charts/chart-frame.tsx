@@ -93,23 +93,27 @@ export function ChartFrame({
             {children}
           </div>
           {summary.length > 0 ? (
-            <table className="sr-only">
-              <caption>{title} data</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Item</th>
-                  <th scope="col">{summaryLabel}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {summary.map((row) => (
-                  <tr key={row.label}>
-                    <th scope="row">{row.label}</th>
-                    <td>{row.value}</td>
+            // The wrapper clips the table; `sr-only` on a table element itself does not reliably
+            // constrain its layout width in browsers.
+            <div className="sr-only">
+              <table>
+                <caption>{title} data</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Item</th>
+                    <th scope="col">{summaryLabel}</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {summary.map((row) => (
+                    <tr key={row.label}>
+                      <th scope="row">{row.label}</th>
+                      <td>{row.value}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           ) : null}
         </>
       )}

@@ -1,8 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
-import { useLiveQuery } from "dexie-react-hooks";
-import { getDb } from "@/lib/db/database";
+import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { createDefaultPreferences } from "@/lib/db/defaults";
 import {
   currencySymbol,
@@ -16,7 +14,11 @@ import type { UserPreferences } from "@/types/domain";
 
 export interface Formatters {
   prefs: UserPreferences;
-  formatMoney: (minor: number, currency?: UserPreferences["baseCurrency"], options?: Omit<FormatMoneyOptions, "locale" | "numberFormat">) => string;
+  formatMoney: (
+    minor: number,
+    currency?: UserPreferences["baseCurrency"],
+    options?: Omit<FormatMoneyOptions, "locale" | "numberFormat">,
+  ) => string;
   formatCompact: (minor: number, currency?: UserPreferences["baseCurrency"]) => string;
   formatDate: (value: string | Date) => string;
   formatLongDate: (value: string | Date) => string;
@@ -28,7 +30,11 @@ export interface Formatters {
 /** Pure formatter factory so non-React helpers and tests can reuse it. */
 export function makeFormatters(preferences?: Partial<UserPreferences>): Formatters {
   const defaults = createDefaultPreferences();
-  const prefs: UserPreferences = { ...defaults, ...preferences, notifications: { ...defaults.notifications, ...(preferences?.notifications ?? {}) } };
+  const prefs: UserPreferences = {
+    ...defaults,
+    ...preferences,
+    notifications: { ...defaults.notifications, ...(preferences?.notifications ?? {}) },
+  };
   const localeOptions = { locale: prefs.locale, numberFormat: prefs.numberFormat };
 
   return {
@@ -45,8 +51,26 @@ export function makeFormatters(preferences?: Partial<UserPreferences>): Formatte
   };
 }
 
-/** Live formatters that update when regional preferences change. */
+const FormattersContext = createContext<Formatters | null>(null);
+
+/**
+ * Provides one formatter instance for the whole app shell so money cells do
+ * not each subscribe to IndexedDB.
+ */
+export function FormattersProvider({
+  preferences,
+  children,
+}: {
+  preferences?: Partial<UserPreferences>;
+  children: ReactNode;
+}) {
+  const value = useMemo(() => makeFormatters(preferences), [preferences]);
+  return <FormattersContext.Provider value={value}>{children}</FormattersContext.Provider>;
+}
+
+const fallbackFormatters = makeFormatters();
+
+/** Reads formatters from context; falls back to defaults outside the app shell (and in tests). */
 export function useFormatters(): Formatters {
-  const preferences = useLiveQuery(() => getDb().preferences.get("default"), [], undefined);
-  return useMemo(() => makeFormatters(preferences), [preferences]);
+  return useContext(FormattersContext) ?? fallbackFormatters;
 }

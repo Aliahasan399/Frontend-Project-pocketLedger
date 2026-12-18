@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -16,7 +16,7 @@ import {
 import { toast } from "sonner";
 import { useAppData } from "@/hooks/use-app-data";
 import { useFormatters } from "@/hooks/use-format";
-import { DomainError, errorMessage } from "@/lib/errors";
+import { errorMessage } from "@/lib/errors";
 import { downloadTextFile } from "@/lib/utils";
 import { formatBytes } from "@/lib/utils";
 import {

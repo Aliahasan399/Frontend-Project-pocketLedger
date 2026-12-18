@@ -45,15 +45,12 @@ import {
 } from "@/lib/calculations/transactions";
 import { calculateBudgetProgress, type BudgetProgress } from "@/lib/calculations/budgets";
 import { getUpcomingPayments } from "@/lib/calculations/recurring";
-import { calculateGoalProgress, type GoalProgress } from "@/lib/calculations/goals";
+import { calculateGoalProgress } from "@/lib/calculations/goals";
 import { buildInsights, type Insight } from "@/lib/insights/engine";
 import { recordRecurringPayment } from "@/lib/repositories/recurring";
 import { errorMessage } from "@/lib/errors";
 import { formatLongDate, toIsoDate } from "@/lib/formatting/date";
-import { daysBetween } from "@/lib/formatting/date";
 import { cn } from "@/lib/utils";
-import type { AppData } from "@/lib/db/app-data";
-import type { CurrencyCode } from "@/types/domain";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -164,7 +161,6 @@ export function DashboardView() {
   const router = useRouter();
   const period = useUIStore((state) => state.period);
   const customRange = useUIStore((state) => state.customRange);
-  const setPeriod = useUIStore((state) => state.setPeriod);
   const openTransactionDialog = useUIStore((state) => state.openTransactionDialog);
   const setQuickExpenseOpen = useUIStore((state) => state.setQuickExpenseOpen);
 
@@ -552,7 +548,7 @@ export function DashboardView() {
               />
             ) : (
               <ul className="space-y-3">
-                {categories.slice(0, 6).map((row, index) => (
+                {categories.slice(0, 6).map((row) => (
                   <li key={row.categoryId ?? "uncategorized"}>
                     <Link
                       href={`/app/transactions?category=${row.categoryId ?? "none"}&from=${range.start}&to=${range.end}`}

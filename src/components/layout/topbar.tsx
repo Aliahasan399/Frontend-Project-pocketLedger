@@ -12,7 +12,6 @@ import {
   LayoutDashboard,
   Menu,
   Plus,
-  ReceiptText,
   Search,
   Settings,
   Target,

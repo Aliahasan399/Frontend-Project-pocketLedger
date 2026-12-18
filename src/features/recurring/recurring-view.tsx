@@ -28,7 +28,6 @@ import {
   getUpcomingPayments,
   monthlyEquivalentMinor,
   yearlyEquivalentMinor,
-  type UpcomingStatus,
 } from "@/lib/calculations/recurring";
 import { RECURRING_FREQUENCIES, type Account, type Category, type CurrencyCode, type PaymentType, type RecurringFrequency, type RecurringPayment, type RecurringStatus } from "@/types/domain";
 import { parseAmountInput } from "@/lib/formatting/money";
@@ -49,7 +48,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import {
   CategoryLabel,
@@ -70,13 +69,6 @@ const FREQUENCY_LABELS: Record<RecurringFrequency, string> = {
   quarterly: "Quarterly",
   yearly: "Yearly",
   custom: "Custom interval (days)",
-};
-
-const DUE_TONE: Record<UpcomingStatus, StatusTone> = {
-  overdue: "danger",
-  "due-today": "warning",
-  "due-soon": "info",
-  upcoming: "neutral",
 };
 
 function dueLabel(rule: RecurringPayment, today: string): { label: string; tone: StatusTone } {
@@ -103,7 +95,6 @@ export function RecurringView() {
 function RecurringViewInner({ initialNew, initialFocus }: { initialNew: boolean; initialFocus: string | null }) {
   const data = useAppData();
   const formatters = useFormatters();
-  const [now] = useState(() => new Date());
   const today = todayIso();
 
   const [statusFilter, setStatusFilter] = useState<"all" | RecurringStatus>("all");

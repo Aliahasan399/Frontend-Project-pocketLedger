@@ -52,7 +52,6 @@ export function buildInsights(data: AppData, range: ResolvedPeriod, now: Date = 
   const insights: Insight[] = [];
 
   const current = summarizeCashFlow(data.transactions, range, context);
-  const previous = summarizeCashFlow(data.transactions, range.previous, context);
   const hasActivity = current.incomeMinor > 0 || current.expensesMinor !== 0 || current.transactionCount > 0;
 
   // 1. Negative cash flow or healthy savings rate
@@ -306,10 +305,8 @@ export function buildMonthForecast(data: AppData, now: Date = new Date()): Forec
     const dates = occurrencesInRange(rule, { start: toIsoDate(addDays(now, 1)), end: monthEnd });
     const converted = context.toBase(rule.amountMinor, rule.currency);
     if (converted === null) continue;
-    for (const _date of dates) {
-      if (rule.type === "income") scheduledIncomeMinor += converted;
-      else scheduledExpensesMinor += converted;
-    }
+    if (rule.type === "income") scheduledIncomeMinor += converted * dates.length;
+    else scheduledExpensesMinor += converted * dates.length;
   }
 
   // Variable baseline: non-recurring spending over the previous 90 days.

@@ -1,5 +1,7 @@
 "use client";
 
+/* eslint-disable react-hooks/incompatible-library -- react-hook-form's watch API is flagged by the React Compiler lint; this component intentionally relies on it */
+
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Controller, useForm, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -57,7 +59,6 @@ export function TransactionForm({
   const accounts = useMemo(() => data?.accounts ?? [], [data]);
   const categories = useMemo(() => data?.categories ?? [], [data]);
   const rules = useMemo(() => data?.categorizationRules ?? [], [data]);
-  const transactions = data?.transactions ?? [];
 
   const selectableAccounts = useMemo(
     () =>
@@ -122,6 +123,7 @@ export function TransactionForm({
   const merchant = watch("merchant");
   const description = watch("description");
   const amount = watch("amount");
+  const dateValue = watch("date");
 
   const [categoryTouched, setCategoryTouched] = useState(mode === "edit");
   const [suggestion, setSuggestion] = useState<CategorySuggestion | null>(null);
@@ -161,7 +163,7 @@ export function TransactionForm({
   // Clear stale duplicate warnings once the user edits any relevant field.
   useEffect(() => {
     setDuplicateWarning(null);
-  }, [type, amount, accountId, watch("date"), merchant, description]);
+  }, [type, amount, accountId, dateValue, merchant, description]);
 
   useEffect(() => {
     if (type === "transfer" && !transferAccountId) {
